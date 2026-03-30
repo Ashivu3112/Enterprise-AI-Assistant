@@ -94,7 +94,7 @@ def health():
     return {
         "status":  "ok",
         "version": "0.2.0",
-        "model":   config.CLAUDE_MODEL,
+        "model":   config.OPENAI_MODEL,
     }
 
 

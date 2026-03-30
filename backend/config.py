@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
 
 PINECONE_API_KEY    = os.getenv("PINECONE_API_KEY")
-PINECONE_INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "Enterprise-AI-Assistant")
+PINECONE_INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "enterprise-ai-assistant")
 OPENAI_API_KEY      = os.getenv("OPENAI_API_KEY")
 ANTHROPIC_API_KEY   = os.getenv("ANTHROPIC_API_KEY")
 

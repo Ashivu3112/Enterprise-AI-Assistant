@@ -5,10 +5,7 @@ import ChatWindow from './components/ChatWindow.jsx'
 const TOPICS = [
   'Python (programming language)',
   'FastAPI',
-  'Retrieval-augmented generation',
-  'Vector database',
-  'LangChain',
-  'Pinecone (vector database)',
+  'Retrieval-augmented generation'
 ]
 
 export default function App() {

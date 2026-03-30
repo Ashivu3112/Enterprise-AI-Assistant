@@ -19,16 +19,12 @@ from pinecone import Pinecone
 from anthropic import Anthropic
 from langchain_core.messages import HumanMessage
 
+import llm_client as client
 import config
 import memory as mem
 from prompts import GENERATION_PROMPT, REFUSAL_PROMPT, format_sources
 
 config.validate()
-
-# Lazy-initialised clients (imported once per process)
-_openai   = OpenAI(api_key=config.OPENAI_API_KEY)
-_pinecone = Pinecone(api_key=config.PINECONE_API_KEY).Index(config.PINECONE_INDEX_NAME)
-_anthropic = Anthropic(api_key=config.ANTHROPIC_API_KEY)
 
 
 # ── Graph state ───────────────────────────────────────────────────────────────
@@ -53,12 +49,12 @@ class RAGState(TypedDict):
 
 def retrieve(state: RAGState) -> RAGState:
     """Embed the question and fetch the top-K most similar chunks from Pinecone."""
-    response = _openai.embeddings.create(
+    response = client._openai.embeddings.create(
         input=[state["question"]],
         model=config.EMBED_MODEL,
     )
     vector  = response.data[0].embedding
-    results = _pinecone.query(
+    results = client._pinecone.query(
         vector=vector,
         top_k=config.TOP_K,
         include_metadata=True,
@@ -117,12 +113,15 @@ def generate(state: RAGState) -> RAGState:
     # Convert LangChain message objects → Anthropic API format
     anthropic_messages = _lc_to_anthropic(messages)
 
+    '''
     response = _anthropic.messages.create(
         model=config.CLAUDE_MODEL,
         max_tokens=1024,
         messages=anthropic_messages,
     )
-    answer = response.content[0].text
+    '''
+    response_content = client.get_llm_response(max_tokens=1024, messages=anthropic_messages)
+    answer = response_content
 
     # Persist this turn to memory
     mem.add_turn(state["session_id"], state["question"], answer)
@@ -145,12 +144,16 @@ def refuse(state: RAGState) -> RAGState:
     )
     anthropic_messages = _lc_to_anthropic(messages)
 
+    '''
     response = _anthropic.messages.create(
         model=config.CLAUDE_MODEL,
         max_tokens=256,
         messages=anthropic_messages,
     )
-    answer = response.content[0].text
+    '''
+
+    response_content = client.get_llm_response(max_tokens=256, messages=anthropic_messages)
+    answer = response_content
 
     # Still record the turn so the refusal is part of conversation context
     mem.add_turn(state["session_id"], state["question"], answer)
